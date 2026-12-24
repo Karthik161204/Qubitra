@@ -1,4 +1,5 @@
-from flask import Flask, jsonify
+import os
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
 from config import Config, ensure_directories
@@ -44,6 +45,25 @@ def create_app() -> Flask:
                 "max_shots": Config.MAX_SHOTS,
                 "max_total_bits": Config.MAX_TOTAL_BITS,
             },
+        }), 200
+
+    dist_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
+    )
+
+    @app.route("/", defaults={"path": ""})
+    @app.route("/<path:path>")
+    def serve_frontend(path):
+        if path.startswith("api/"):
+            return jsonify({"status": "error", "error": "API endpoint not found."}), 404
+        if os.path.isdir(dist_dir):
+            target = os.path.join(dist_dir, path)
+            if path and os.path.isfile(target):
+                return send_from_directory(dist_dir, path)
+            return send_from_directory(dist_dir, "index.html")
+        return jsonify({
+            "status": "ok",
+            "message": "Backend API running. Build frontend (npm run build) to serve static UI.",
         }), 200
 
     return app

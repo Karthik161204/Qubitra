@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: qubitra-platform
+    runtime: python
+    buildCommand: |
+      cd frontend && npm install && npm run build
+      cd ../backend && pip install -r requirements.txt
+    startCommand: cd backend && python serve.py
+    envVars:
+      - key: QUBITRA_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.9
